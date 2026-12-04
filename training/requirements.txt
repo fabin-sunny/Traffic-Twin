@@ -1,0 +1,5 @@
+# Python dependencies for loading OSM data with OSMnx, clipping geometry, and plotting the junction graph.
+osmnx>=2.0
+matplotlib>=3.8
+networkx>=3.0
+shapely>=2.0

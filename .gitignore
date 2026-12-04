@@ -1,0 +1,6 @@
+# Git ignore rules for Rust build artifacts, wasm-pack output, and Node.js dependencies/builds.
+/sim-core/target/
+/sim-core/pkg/
+/web/node_modules/
+/web/dist/
+/training/.venv/
