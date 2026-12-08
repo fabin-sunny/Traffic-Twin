@@ -11,17 +11,23 @@ pub struct Car {
     pub position: f64,
     pub speed: f64,
     pub length: f64,
+    pub committed: bool,
+    pub delay: f64,
+    pub crossed: bool,
 }
 
 impl Car {
     // Constructs a new Car with the given identifier, front-bumper position, speed, and length.
-    // Tracking the front bumper makes gap checks to stop lines and leading vehicles direct.
+    // Initializes signal commitment, accumulated delay, and stop-line crossing flags to defaults.
     pub fn new(id: u64, position: f64, speed: f64, length: f64) -> Self {
         Self {
             id,
             position,
             speed,
             length,
+            committed: false,
+            delay: 0.0,
+            crossed: false,
         }
     }
 }

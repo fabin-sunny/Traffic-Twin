@@ -1,0 +1,97 @@
+{
+  "params": {
+    "step_length": 0.1,
+    "desired_speed_kmh": 40.0,
+    "desired_speed_mps": 11.11111111111111,
+    "min_gap": 2.0,
+    "tau": 1.5,
+    "accel": 1.5,
+    "decel": 2.0,
+    "length": 4.5,
+    "yellow_duration": 3.0,
+    "all_red_duration": 2.0,
+    "min_green_duration": 7.0,
+    "halting_speed": 0.5,
+    "delay_speed": 5.0,
+    "warmup_seconds": 300.0
+  },
+  "arms": [
+    {
+      "arm_index": 0,
+      "id": "kalady_malayattoor_road_ne",
+      "label": "Kalady-Malayattoor Road NE",
+      "length": 183.772,
+      "phase": 1
+    },
+    {
+      "arm_index": 1,
+      "id": "mc_road_se",
+      "label": "MC Road SE",
+      "length": 250.0,
+      "phase": 0
+    },
+    {
+      "arm_index": 2,
+      "id": "aluva_kalady_road_sw",
+      "label": "Aluva Kalady Road SW",
+      "length": 236.947,
+      "phase": 1
+    },
+    {
+      "arm_index": 3,
+      "id": "mc_road_nw",
+      "label": "MC Road NW",
+      "length": 250.0,
+      "phase": 0
+    }
+  ],
+  "controlled_links": [
+    {
+      "link_index": 0,
+      "arm_id": "kalady_malayattoor_road_ne",
+      "arm_index": 0,
+      "label": "Kalady-Malayattoor Road NE",
+      "phase": 1,
+      "in_lane": "kalady_malayattoor_road_ne_0",
+      "out_lane": "out_kalady_malayattoor_road_ne_0",
+      "via_lane": ":center_0_0"
+    },
+    {
+      "link_index": 1,
+      "arm_id": "mc_road_se",
+      "arm_index": 1,
+      "label": "MC Road SE",
+      "phase": 0,
+      "in_lane": "mc_road_se_0",
+      "out_lane": "out_mc_road_se_0",
+      "via_lane": ":center_1_0"
+    },
+    {
+      "link_index": 2,
+      "arm_id": "aluva_kalady_road_sw",
+      "arm_index": 2,
+      "label": "Aluva Kalady Road SW",
+      "phase": 1,
+      "in_lane": "aluva_kalady_road_sw_0",
+      "out_lane": "out_aluva_kalady_road_sw_0",
+      "via_lane": ":center_2_0"
+    },
+    {
+      "link_index": 3,
+      "arm_id": "mc_road_nw",
+      "arm_index": 3,
+      "label": "MC Road NW",
+      "phase": 0,
+      "in_lane": "mc_road_nw_0",
+      "out_lane": "out_mc_road_nw_0",
+      "via_lane": ":center_3_0"
+    }
+  ],
+  "phase_strings": {
+    "green_0": "rGrG",
+    "yellow_0": "ryry",
+    "green_1": "GrGr",
+    "yellow_1": "yryr",
+    "all_red": "rrrr"
+  }
+}

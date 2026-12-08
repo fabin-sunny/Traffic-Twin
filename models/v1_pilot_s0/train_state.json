@@ -1,0 +1,6 @@
+{
+  "algo": "ppo",
+  "num_timesteps": 1500672,
+  "best_core_delay": 16.364339029804874,
+  "replay_buffer_path": null
+}

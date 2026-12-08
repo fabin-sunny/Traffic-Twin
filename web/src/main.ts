@@ -1,4 +1,4 @@
-// Browser entry point loading arms.json and sim-core WASM, stepping World at fixed dt, and rendering on canvas.
+// Browser entry point loading arms.json and sim-core WASM, stepping World with signals, and rendering on canvas.
 import init, { type InitOutput, World } from "../../sim-core/pkg/sim_core.js";
 
 const FIXED_DT = 0.1;
@@ -101,7 +101,7 @@ function computeBounds(arms: PreparedArm[]): Bounds {
 // Builds an equal-aspect world-to-screen transform centered inside the canvas with padding.
 // Keeps x and y scales identical so road curves and angles are never stretched on wide/tall screens.
 function buildTransform(bounds: Bounds, width: number, height: number): ViewTransform {
-  const padding = 48;
+  const padding = 56;
   const availWidth = Math.max(1, width - padding * 2);
   const availHeight = Math.max(1, height - padding * 2);
   const spanX = Math.max(1, bounds.maxX - bounds.minX);
@@ -155,8 +155,16 @@ function sampleArmAt(arm: PreparedArm, distanceM: number): SampledPoint {
   return { x: pts[0].x, y: pts[0].y, dx: 1, dy: 0 };
 }
 
+// Maps Rust signal color code (0 = Green, 1 = Yellow, 2 = Red) to a CSS hex color.
+// Keeps traffic light indicator colors consistent and high-contrast against gray roads.
+function signalColorHex(code: number): string {
+  if (code === 0) return "#22c55e";
+  if (code === 1) return "#facc15";
+  return "#ef4444";
+}
+
 // Resizes the canvas backing buffer to match the full window and devicePixelRatio.
-// Keeps lines and rotated car rectangles crisp on high-DPI displays without stretching.
+// Keeps lines, signal dots, and rotated car rectangles crisp on high-DPI displays.
 function resizeCanvas(
   canvas: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D
@@ -179,8 +187,8 @@ function readCarsView(wasm: InitOutput, world: World): Float32Array {
   return new Float32Array(wasm.memory.buffer, ptr, len);
 }
 
-// Draws the four road arms as thick gray lines, red stop lines, and all cars as rotated rectangles.
-// Translates Rust 1D road positions into 2D canvas shapes using arc-length interpolation and flipped Y.
+// Draws gray road arms, stop lines with colored traffic-light dots, and rotated car rectangles.
+// Offsets each light dot slightly back along its approach curb so all four lights remain distinct near (0, 0).
 function drawScene(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -212,23 +220,39 @@ function drawScene(
     ctx.stroke();
   }
 
-  // Draw a short perpendicular red line at each arm's stop-line position.
-  ctx.strokeStyle = "#ef4444";
-  ctx.lineWidth = Math.max(2.5, 1.5 * transform.scale);
-  ctx.lineCap = "butt";
-  const stopHalfWidth = (ROAD_WIDTH_M * 0.65);
+  // Draw each arm's stop line and a colored traffic-light dot at its stop line.
+  const stopHalfWidth = ROAD_WIDTH_M * 0.65;
+  const lightRadiusPx = Math.max(5, 3.2 * transform.scale);
 
   for (let armIdx = 0; armIdx < arms.length; armIdx++) {
     const stopDist = world.stop_line(armIdx);
     const sample = sampleArmAt(arms[armIdx], stopDist);
-    // Perpendicular normal in world coordinates: (-dy, dx).
     const nx = -sample.dy * stopHalfWidth;
     const ny = sample.dx * stopHalfWidth;
     const pA = worldToScreen(sample.x - nx, sample.y - ny, transform);
     const pB = worldToScreen(sample.x + nx, sample.y + ny, transform);
+
+    const lightColor = signalColorHex(world.arm_signal_color(armIdx));
+    ctx.strokeStyle = lightColor;
+    ctx.lineWidth = Math.max(2.5, 1.5 * transform.scale);
+    ctx.lineCap = "butt";
     ctx.beginPath();
     ctx.moveTo(pA.x, pA.y);
     ctx.lineTo(pB.x, pB.y);
+    ctx.stroke();
+
+    // Place the colored signal dot just beside the stop line on the incoming curb so lights don't overlap.
+    const approachSample = sampleArmAt(arms[armIdx], Math.max(0, stopDist - 7.5));
+    const curbX = approachSample.x - approachSample.dy * (ROAD_WIDTH_M * 0.85);
+    const curbY = approachSample.y + approachSample.dx * (ROAD_WIDTH_M * 0.85);
+    const dotScreen = worldToScreen(curbX, curbY, transform);
+
+    ctx.beginPath();
+    ctx.arc(dotScreen.x, dotScreen.y, lightRadiusPx, 0, Math.PI * 2);
+    ctx.fillStyle = lightColor;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#0f172a";
     ctx.stroke();
   }
 
@@ -251,7 +275,7 @@ function drawScene(
     ctx.save();
     ctx.translate(screen.x, screen.y);
     ctx.rotate(angle);
-    ctx.fillStyle = speedMps < 1.0 ? "#f59e0b" : "#2563eb";
+    ctx.fillStyle = speedMps < 0.5 ? "#f59e0b" : "#2563eb";
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = 1;
     // Draw from -carLenPx to 0 so the car's front edge matches `posM`.
@@ -261,24 +285,39 @@ function drawScene(
   }
 }
 
-// Updates the HUD overlay with the latest simulated clock and total vehicle count.
+// Updates the HUD overlay with simulated time, signal phase, active cars, queue, delay, and throughput.
 // Keeps DOM updates lightweight and separate from canvas rendering.
 function updateHud(
   timeEl: HTMLElement,
+  signalEl: HTMLElement,
   countEl: HTMLElement,
+  queueEl: HTMLElement,
+  delayEl: HTMLElement,
+  throughputEl: HTMLElement,
   world: World
 ): void {
   timeEl.textContent = `${world.time().toFixed(1)} s`;
+  signalEl.textContent = world.phase_state_label();
   countEl.textContent = String(world.car_count());
+  queueEl.textContent = String(world.queue_length());
+  delayEl.textContent = `${world.avg_delay().toFixed(1)} s`;
+  throughputEl.textContent = String(world.throughput());
 }
 
-// Initializes WASM, loads junction arm geometry, creates the World, and runs the fixed-step animation loop.
+// Initializes WASM, loads junction geometry, wires UI controls, and runs the fixed-step animation loop.
 // Uses a time accumulator with a per-frame step cap so simulation speed stays steady without freezing.
 async function run(): Promise<void> {
   const canvas = document.getElementById("sim-canvas") as HTMLCanvasElement;
   const ctx = canvas.getContext("2d");
   const timeEl = document.getElementById("sim-time") as HTMLElement;
+  const signalEl = document.getElementById("signal-state") as HTMLElement;
   const countEl = document.getElementById("car-count") as HTMLElement;
+  const queueEl = document.getElementById("queue-length") as HTMLElement;
+  const delayEl = document.getElementById("avg-delay") as HTMLElement;
+  const throughputEl = document.getElementById("throughput") as HTMLElement;
+  const scenarioSelect = document.getElementById("scenario-select") as HTMLSelectElement;
+  const greenSlider = document.getElementById("green-slider") as HTMLInputElement;
+  const greenValueEl = document.getElementById("green-value") as HTMLElement;
   const speedSlider = document.getElementById("speed-slider") as HTMLInputElement;
   const speedValueEl = document.getElementById("speed-value") as HTMLElement;
 
@@ -288,7 +327,8 @@ async function run(): Promise<void> {
 
   const [wasm, arms] = await Promise.all([init(), loadArms()]);
   const armLengths = new Float64Array(arms.map((arm) => arm.length));
-  const world = new World(WORLD_SEED, armLengths);
+  const armPhases = new Uint32Array(arms.map((arm) => arm.phase));
+  const world = new World(WORLD_SEED, armLengths, armPhases);
   const bounds = computeBounds(arms);
 
   let viewport = resizeCanvas(canvas, ctx);
@@ -297,6 +337,16 @@ async function run(): Promise<void> {
   window.addEventListener("resize", () => {
     viewport = resizeCanvas(canvas, ctx);
     transform = buildTransform(bounds, viewport.width, viewport.height);
+  });
+
+  scenarioSelect.addEventListener("change", () => {
+    world.set_scenario(Number(scenarioSelect.value));
+  });
+
+  greenSlider.addEventListener("input", () => {
+    const greenSec = Number(greenSlider.value);
+    greenValueEl.textContent = `${greenSec} s`;
+    world.set_green_duration(greenSec);
   });
 
   let speedMultiplier = Number(speedSlider.value) || 1;
@@ -330,7 +380,7 @@ async function run(): Promise<void> {
 
     const carsView = readCarsView(wasm, world);
     drawScene(ctx!, viewport.width, viewport.height, arms, world, carsView, transform);
-    updateHud(timeEl, countEl, world);
+    updateHud(timeEl, signalEl, countEl, queueEl, delayEl, throughputEl, world);
 
     requestAnimationFrame(frame);
   }

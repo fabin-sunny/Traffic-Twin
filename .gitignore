@@ -4,3 +4,15 @@
 /web/node_modules/
 /web/dist/
 /training/.venv/
+/training/tb_logs/
+/training/eval_logs/
+**/__pycache__/
+*.py[cod]
+/training/sumo/runs/**/checkpoints/
+/training/sumo/runs/**/tb_logs/
+/training/sumo/runs/**/*.pkl
+/training/sumo/runs/**/*.zip
+/training/sumo/runs/**/train.log
+/training/sumo/runs/**/train.pid
+/training/sumo/runs/**/best_state.json
+/training/sumo/runs/**/train_state.json

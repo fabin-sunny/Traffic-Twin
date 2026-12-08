@@ -1,4 +1,4 @@
-<!-- Root HTML page for the full-window traffic simulation canvas and HUD overlay. -->
+<!-- Root HTML page for the full-window traffic simulation canvas, signal controls, and live metrics overlay. -->
 <!doctype html>
 <html lang="en">
   <head>
@@ -27,13 +27,14 @@
         position: fixed;
         top: 12px;
         left: 12px;
+        min-width: 245px;
         padding: 10px 14px;
         border-radius: 8px;
-        background: rgba(15, 23, 42, 0.85);
+        background: rgba(15, 23, 42, 0.88);
         color: #f8fafc;
         font-size: 13px;
-        line-height: 1.5;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        line-height: 1.55;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
         user-select: none;
       }
 
@@ -41,11 +42,27 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
       }
 
-      #speed-slider {
-        width: 120px;
+      .hud-divider {
+        margin: 6px 0;
+        border: 0;
+        border-top: 1px solid rgba(148, 163, 184, 0.28);
+      }
+
+      #hud select {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      #hud input[type="range"] {
+        width: 108px;
         cursor: pointer;
       }
     </style>
@@ -58,8 +75,39 @@
         <strong id="sim-time">0.0 s</strong>
       </div>
       <div class="hud-row">
+        <span>Signal:</span>
+        <strong id="signal-state">Phase 0: Green</strong>
+      </div>
+      <div class="hud-row">
         <span>Cars:</span>
         <strong id="car-count">0</strong>
+      </div>
+      <div class="hud-row">
+        <span>Queue Length:</span>
+        <strong id="queue-length">0</strong>
+      </div>
+      <div class="hud-row">
+        <span>Avg Delay:</span>
+        <strong id="avg-delay">0.0 s</strong>
+      </div>
+      <div class="hud-row">
+        <span>Throughput:</span>
+        <strong id="throughput">0</strong>
+      </div>
+      <hr class="hud-divider" />
+      <div class="hud-row">
+        <label for="scenario-select">Scenario:</label>
+        <select id="scenario-select">
+          <option value="0" selected>Balanced</option>
+          <option value="1">Asymmetric</option>
+          <option value="2">Shifting</option>
+          <option value="3">Overload</option>
+        </select>
+      </div>
+      <div class="hud-row">
+        <label for="green-slider">Green:</label>
+        <input id="green-slider" type="range" min="15" max="60" step="5" value="30" />
+        <strong id="green-value">30 s</strong>
       </div>
       <div class="hud-row">
         <label for="speed-slider">Speed:</label>

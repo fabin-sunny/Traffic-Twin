@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes>
+  <vType id="car" carFollowModel="IDM" accel="1.5000" decel="2.0000" tau="1.5000" minGap="2.0000" length="4.5000" maxSpeed="11.1111" speedFactor="1" speedDev="0" />
+</routes>

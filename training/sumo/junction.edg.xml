@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<edges>
+  <edge id="kalady_malayattoor_road_ne" from="in_kalady_malayattoor_road_ne" to="center" numLanes="1" speed="11.1111" shape="132.774,120.435 127.163,108.111 112.238,83.669 96.782,65.407 75.385,44.994 58.142,31.757 21.259,9.551 0.000,0.000" />
+  <edge id="out_kalady_malayattoor_road_ne" from="center" to="out_node_kalady_malayattoor_road_ne" numLanes="1" speed="11.1111" />
+  <edge id="mc_road_se" from="in_mc_road_se" to="center" numLanes="1" speed="11.1111" shape="137.865,-206.247 129.857,-197.641 112.450,-181.360 97.392,-166.098 81.724,-146.459 65.122,-114.116 50.317,-86.664 31.336,-51.489 17.906,-29.959 16.151,-27.147 10.308,-19.011 0.000,0.000" />
+  <edge id="out_mc_road_se" from="center" to="out_node_mc_road_se" numLanes="1" speed="11.1111" />
+  <edge id="aluva_kalady_road_sw" from="in_aluva_kalady_road_sw" to="center" numLanes="1" speed="11.1111" shape="-208.648,-112.121 -197.730,-105.725 -156.832,-84.518 -124.602,-68.040 -83.670,-47.110 -62.275,-36.088 -31.772,-18.290 -17.630,-10.043 -8.862,-5.414 0.000,0.000" />
+  <edge id="out_aluva_kalady_road_sw" from="center" to="out_node_aluva_kalady_road_sw" numLanes="1" speed="11.1111" />
+  <edge id="mc_road_nw" from="in_mc_road_nw" to="center" numLanes="1" speed="11.1111" shape="-218.345,117.154 -183.491,101.060 -146.270,83.883 -139.781,80.959 -131.631,76.516 -68.672,49.897 -31.846,30.495 -12.476,13.847 -8.538,10.458 0.000,0.000" />
+  <edge id="out_mc_road_nw" from="center" to="out_node_mc_road_nw" numLanes="1" speed="11.1111" />
+</edges>

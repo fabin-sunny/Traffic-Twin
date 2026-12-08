@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<connections>
+  <connection from="kalady_malayattoor_road_ne" to="out_kalady_malayattoor_road_ne" fromLane="0" toLane="0" pass="true" />
+  <connection from="mc_road_se" to="out_mc_road_se" fromLane="0" toLane="0" pass="true" />
+  <connection from="aluva_kalady_road_sw" to="out_aluva_kalady_road_sw" fromLane="0" toLane="0" pass="true" />
+  <connection from="mc_road_nw" to="out_mc_road_nw" fromLane="0" toLane="0" pass="true" />
+</connections>

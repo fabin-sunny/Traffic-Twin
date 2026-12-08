@@ -1,5 +1,12 @@
-# Python dependencies for loading OSM data with OSMnx, clipping geometry, and plotting the junction graph.
+# Python dependencies for OSM processing, plotting, Gymnasium, SB3, and Eclipse SUMO (TraCI / Libsumo).
 osmnx>=2.0
 matplotlib>=3.8
 networkx>=3.0
 shapely>=2.0
+gymnasium>=1.0
+numpy>=1.26
+stable-baselines3>=2.3
+tensorboard>=2.16
+eclipse-sumo>=1.29
+traci>=1.29
+libsumo>=1.29

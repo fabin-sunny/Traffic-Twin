@@ -1,0 +1,11 @@
+{
+  "algo": "ppo",
+  "num_timesteps": 800001,
+  "best_core_delay": 16.364339029804874,
+  "scenario_delays_det": {
+    "balanced": 15.801475720573032,
+    "asymmetric": 16.501592448908628,
+    "shifting": 16.78994891993296
+  },
+  "scenario_delays_stoch": {}
+}

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<nodes>
+  <node id="center" x="0.0" y="0.0" type="traffic_light" />
+  <node id="in_kalady_malayattoor_road_ne" x="132.774" y="120.435" type="priority" />
+  <node id="out_node_kalady_malayattoor_road_ne" x="-91.217" y="-40.981" type="priority" />
+  <node id="in_mc_road_se" x="137.865" y="-206.247" type="priority" />
+  <node id="out_node_mc_road_se" x="-47.665" y="87.909" type="priority" />
+  <node id="in_aluva_kalady_road_sw" x="-208.648" y="-112.121" type="priority" />
+  <node id="out_node_aluva_kalady_road_sw" x="85.335" y="52.133" type="priority" />
+  <node id="in_mc_road_nw" x="-218.345" y="117.154" type="priority" />
+  <node id="out_node_mc_road_nw" x="63.241" y="-77.463" type="priority" />
+</nodes>
