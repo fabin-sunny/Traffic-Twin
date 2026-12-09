@@ -1,0 +1,15 @@
+{
+  "criterion": "val/mean_delay_core",
+  "algo": "ppo",
+  "obs_version": 2,
+  "num_timesteps": 900000,
+  "best_core_delay": 16.11388018324562,
+  "score_all": 0.9381486664063939,
+  "scenario_delays_det": {
+    "balanced": 15.396501198046456,
+    "asymmetric": 16.453710030750024,
+    "shifting": 16.491429320940377,
+    "overload": 210.44822442768515
+  },
+  "scenario_delays_stoch": {}
+}

@@ -1,0 +1,28 @@
+{
+  "criterion": "val/score_all",
+  "selected_label": "model_1400001_steps.zip",
+  "source_checkpoint": "/home/fabinsunny/Projects/AIML/kochi-twin/training/sumo/runs/ppo_v2_1p5m_s0/checkpoints/model_1400001_steps.zip",
+  "num_timesteps": 1400001,
+  "obs_version": 2,
+  "score_all": 0.6594916220660554,
+  "scenario_delays": {
+    "balanced": 15.681399220223735,
+    "asymmetric": 16.933336428622162,
+    "shifting": 16.99809355275473,
+    "overload": 95.22106017015042
+  },
+  "reference_delays": {
+    "balanced": 20.067530400960234,
+    "asymmetric": 22.12815191374836,
+    "shifting": 123.91978602649695,
+    "overload": 99.79931487785879
+  },
+  "val_seeds": [
+    200000,
+    200001,
+    200002,
+    200003,
+    200004
+  ],
+  "elapsed_seconds": 710.37
+}

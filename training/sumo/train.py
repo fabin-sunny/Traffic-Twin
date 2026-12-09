@@ -16,13 +16,29 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from baselines_sumo import SCENARIOS, record_stage_timing
+from baselines_sumo import (
+    SCENARIOS,
+    compute_and_save_validation_reference_delays,
+    record_stage_timing,
+)
 from evaluate import ParallelPolicyEvaluator
 from junction_env import DEFAULT_REWARD_SCALE, make_train_env_fn
 
 CORE_VAL_SCENARIOS = ("balanced", "asymmetric", "shifting")
 MAX_TRAIN_SEED_EXCLUSIVE = 100_000
 VAL_SEED_START = 200_000
+
+
+# Loads deterministic fixed-time reference delays for val/score_all from results/validation_reference_delays.json.
+# Computes and caches them on seeds 200,000..200,004 if the JSON file does not exist yet.
+def load_validation_reference_delays() -> dict[str, float]:
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    ref_path = repo_root / "results" / "validation_reference_delays.json"
+    if not ref_path.exists():
+        payload = compute_and_save_validation_reference_delays(out_json=ref_path)
+    else:
+        payload = json.loads(ref_path.read_text(encoding="utf-8"))
+    return {sc: float(payload["reference_delays"][sc]) for sc in SCENARIOS}
 
 
 # Returns a plain closure computing linear learning-rate decay from `initial_value` to 0.
@@ -109,7 +125,9 @@ class SumoValidationCallback(BaseCallback):
         wait_penalty_weight: float = 0.1,
         use_libsumo: bool = True,
         obs_version: int = 1,
+        reference_delays: dict[str, float] | None = None,
         initial_best_core_delay: float = float("inf"),
+        initial_best_score_all: float = float("inf"),
     ) -> None:
         super().__init__(verbose=1)
         self.output_dir = output_dir
@@ -130,7 +148,9 @@ class SumoValidationCallback(BaseCallback):
         self.wait_penalty_weight = wait_penalty_weight
         self.use_libsumo = use_libsumo
         self.obs_version = int(obs_version)
+        self.reference_delays = reference_delays or load_validation_reference_delays()
         self.best_core_delay = float(initial_best_core_delay)
+        self.best_score_all = float(initial_best_score_all)
         self.low_mem_triggered = False
 
         self._evaluator: ParallelPolicyEvaluator | None = None
@@ -199,6 +219,7 @@ class SumoValidationCallback(BaseCallback):
             "obs_version": int(self.obs_version),
             "num_timesteps": int(self.num_timesteps),
             "best_core_delay": float(self.best_core_delay),
+            "best_score_all": float(self.best_score_all),
             "replay_buffer_path": replay_path,
         }
         (self.output_dir / "train_state.json").write_text(
@@ -223,21 +244,17 @@ class SumoValidationCallback(BaseCallback):
             self.logger.record(f"{prefix}/{sc}/{mk}", mv)
         return st
 
-    # Evaluates 5 tuning seeds deterministically on core scenarios every val_freq steps, plus overload & stochastic every full_val_freq steps.
-    # Logs delay, switching stats, SPS, tree RSS, and SysAvail to TensorBoard, saving a checkpoint and stopping if SysAvail < min_avail_mb.
+    # Evaluates 5 validation seeds deterministically across all 4 scenarios at every validation, plus stochastic every full_val_freq steps.
+    # Logs val/score_all and val/mean_delay_core to TensorBoard; saves best_model.zip by val/score_all and best_core_model.zip by core delay.
     def _run_validation(self) -> bool:
         assert self._evaluator is not None
         val_t0 = time.monotonic()
         run_full = self.num_timesteps >= self._next_full_val_step
         rows_det = self._evaluator.evaluate(
-            self.model, f"{self.algo}_det", self.core_val_tasks, deterministic=True
+            self.model, f"{self.algo}_det", self.all_val_tasks, deterministic=True
         )
         rows_stoch: list[dict[str, Any]] = []
         if run_full:
-            rows_overload = self._evaluator.evaluate(
-                self.model, f"{self.algo}_det", self.overload_val_tasks, deterministic=True
-            )
-            rows_det = rows_det + rows_overload
             rows_stoch = self._evaluator.evaluate(
                 self.model, f"{self.algo}_stoch", self.all_val_tasks, deterministic=False
             )
@@ -249,7 +266,7 @@ class SumoValidationCallback(BaseCallback):
         sps = float(self.num_timesteps - self._start_steps) / elapsed_total
         main_rss_mb, total_rss_mb = measure_tree_rss_mb()
         avail_mb = measure_system_available_mb()
-        mode_tag = "FULL det+stoch+overload" if run_full else "CORE det"
+        mode_tag = "FULL all4 det+stoch" if run_full else "ALL4 det"
         ep_count = len(rows_det) + len(rows_stoch)
 
         sc_delays_det: dict[str, float] = {}
@@ -263,7 +280,7 @@ class SumoValidationCallback(BaseCallback):
             "train.py",
             f"val_{self.algo}_{self.num_timesteps}",
             val_elapsed,
-            notes=f"{ep_count}_episodes_{'full' if run_full else 'core'}",
+            notes=f"{ep_count}_episodes_{'full' if run_full else 'all4_det'}",
         )
         for sc in SCENARIOS:
             det_rows = [r for r in rows_det if r["scenario"] == sc]
@@ -287,7 +304,11 @@ class SumoValidationCallback(BaseCallback):
             print(line)
 
         core_delay = float(np.mean([sc_delays_det[sc] for sc in CORE_VAL_SCENARIOS]))
+        score_all = float(
+            np.mean([sc_delays_det[sc] / float(self.reference_delays[sc]) for sc in SCENARIOS])
+        )
         self.logger.record("val/mean_delay_core", core_delay)
+        self.logger.record("val/score_all", score_all)
         if sc_delays_stoch:
             core_delay_stoch = float(np.mean([sc_delays_stoch[sc] for sc in CORE_VAL_SCENARIOS]))
             self.logger.record("val_stoch/mean_delay_core", core_delay_stoch)
@@ -297,17 +318,20 @@ class SumoValidationCallback(BaseCallback):
         self.logger.record("perf/sys_avail_mb", avail_mb)
         self.logger.dump(self.num_timesteps)
 
-        if core_delay < self.best_core_delay:
-            self.best_core_delay = core_delay
+        if score_all < self.best_score_all:
+            self.best_score_all = score_all
             best_path = self.output_dir / "best_model.zip"
             self.model.save(str(best_path))
             (self.output_dir / "best_state.json").write_text(
                 json.dumps(
                     {
+                        "criterion": "val/score_all",
                         "algo": self.algo,
                         "obs_version": int(self.obs_version),
                         "num_timesteps": int(self.num_timesteps),
+                        "best_score_all": float(score_all),
                         "best_core_delay": float(core_delay),
+                        "reference_delays": self.reference_delays,
                         "scenario_delays_det": sc_delays_det,
                         "scenario_delays_stoch": sc_delays_stoch,
                     },
@@ -315,7 +339,29 @@ class SumoValidationCallback(BaseCallback):
                 ),
                 encoding="utf-8",
             )
-            print(f"  -> New best core delay (det) {core_delay:.2f} s -> saved {best_path}")
+            print(f"  -> New best val/score_all={score_all:.4f} (core={core_delay:.2f} s) -> saved {best_path}")
+
+        if core_delay < self.best_core_delay:
+            self.best_core_delay = core_delay
+            best_core_path = self.output_dir / "best_core_model.zip"
+            self.model.save(str(best_core_path))
+            (self.output_dir / "best_core_state.json").write_text(
+                json.dumps(
+                    {
+                        "criterion": "val/mean_delay_core",
+                        "algo": self.algo,
+                        "obs_version": int(self.obs_version),
+                        "num_timesteps": int(self.num_timesteps),
+                        "best_core_delay": float(core_delay),
+                        "score_all": float(score_all),
+                        "scenario_delays_det": sc_delays_det,
+                        "scenario_delays_stoch": sc_delays_stoch,
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            print(f"  -> New best core delay (det) {core_delay:.2f} s -> saved {best_core_path}")
 
         if avail_mb < self.min_avail_mb:
             print(
@@ -375,8 +421,9 @@ def build_or_resume_model(
     tb_dir: Path,
     seed: int,
     resume_path: Path | None,
-) -> tuple[PPO | DQN, float, bool]:
-    initial_best = float("inf")
+) -> tuple[PPO | DQN, float, float, bool]:
+    initial_best_core = float("inf")
+    initial_best_score_all = float("inf")
     if resume_path is not None:
         resolved = resume_path
         if resolved.is_dir():
@@ -387,7 +434,8 @@ def build_or_resume_model(
         replay_file: Path | None = None
         if state_file.exists():
             state = json.loads(state_file.read_text(encoding="utf-8"))
-            initial_best = float(state.get("best_core_delay", float("inf")))
+            initial_best_core = float(state.get("best_core_delay", float("inf")))
+            initial_best_score_all = float(state.get("best_score_all", float("inf")))
             if state.get("replay_buffer_path"):
                 candidate = Path(state["replay_buffer_path"])
                 if candidate.exists():
@@ -416,7 +464,7 @@ def build_or_resume_model(
                 print(f"Loaded DQN replay buffer from {replay_file}")
 
         print(f"Resumed {algo.upper()} from {resolved} at {model.num_timesteps:,} steps")
-        return model, initial_best, False
+        return model, initial_best_core, initial_best_score_all, False
 
     if algo == "ppo":
         model = PPO(
@@ -446,7 +494,7 @@ def build_or_resume_model(
             seed=seed,
             verbose=0,
         )
-    return model, initial_best, True
+    return model, initial_best_core, initial_best_score_all, True
 
 
 # CLI entrypoint setting up SubprocVecEnv (spawn), single-threaded CPU PyTorch, validation/checkpoints, and learning loop.
@@ -498,7 +546,7 @@ def main() -> None:
     # Use "spawn" so each worker process initializes an isolated libsumo C++ singleton safely.
     vec_env = VecMonitor(SubprocVecEnv(env_fns, start_method="spawn"))
     try:
-        model, initial_best, reset_steps = build_or_resume_model(
+        model, initial_best_core, initial_best_score_all, reset_steps = build_or_resume_model(
             algo=args.algo,
             vec_env=vec_env,
             tb_dir=tb_dir,
@@ -536,7 +584,8 @@ def main() -> None:
             wait_penalty_weight=args.wait_penalty_weight,
             use_libsumo=use_libsumo,
             obs_version=args.obs_version,
-            initial_best_core_delay=initial_best,
+            initial_best_core_delay=initial_best_core,
+            initial_best_score_all=initial_best_score_all,
         )
 
         avail_mb = measure_system_available_mb()

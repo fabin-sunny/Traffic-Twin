@@ -1,0 +1,5 @@
+label,path,step,obs_version,balanced,asymmetric,shifting,overload,score_all,stage1_score_all
+model_1400001_steps.zip,training/sumo/runs/ppo_v2_1p5m_s0/checkpoints/model_1400001_steps.zip,1400001,2,16.1841,17.0267,16.7567,107.7127,0.697615,0.659492
+model_1500000_steps.zip,training/sumo/runs/ppo_v2_1p5m_s0/checkpoints/model_1500000_steps.zip,1500000,2,16.1958,16.9453,16.7858,113.3129,0.710927,0.696482
+final_model.zip,training/sumo/runs/ppo_v2_1p5m_s0/final_model.zip,1500672,2,16.1958,16.9453,16.7858,113.3129,0.710927,0.696666
+model_1000002_steps.zip,training/sumo/runs/ppo_v2_1p5m_s0/checkpoints/model_1000002_steps.zip,1000002,2,16.8777,18.1333,17.7888,119.1921,0.749595,0.715728

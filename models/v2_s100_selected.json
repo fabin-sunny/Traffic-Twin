@@ -1,0 +1,28 @@
+{
+  "criterion": "val/score_all",
+  "selected_label": "best_model.zip",
+  "source_checkpoint": "training/sumo/runs/ppo_v2_1p5m_s100/best_model.zip",
+  "num_timesteps": 1450002,
+  "obs_version": 2,
+  "score_all": 0.999847105879114,
+  "scenario_delays": {
+    "balanced": 15.716887503115888,
+    "asymmetric": 16.99434945468122,
+    "shifting": 16.63580683480392,
+    "overload": 230.9301438174506
+  },
+  "reference_delays": {
+    "balanced": 20.067530400960234,
+    "asymmetric": 22.12815191374836,
+    "shifting": 123.91978602649695,
+    "overload": 99.79931487785879
+  },
+  "val_seeds": [
+    200000,
+    200001,
+    200002,
+    200003,
+    200004
+  ],
+  "elapsed_seconds": 708.26
+}

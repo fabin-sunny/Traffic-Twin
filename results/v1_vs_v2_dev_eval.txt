@@ -1,0 +1,99 @@
+[Checkpoint] best_model.zip came from training step 800,001 (obs_v=?, val/mean_delay_core=16.36 s; models/v1_pilot_s0/best_state.json)
+[Timing] evaluate.py | spawn_eval_workers_v1: 0.01 s (0.00 min)
+Evaluating v1_best_det (models/v1_pilot_s0/best_model.zip, obs_v1, deterministic=True) on 80 dev episodes...
+[Timing] evaluate.py | eval_v1_best_det: 147.75 s (2.46 min) [80_episodes_obs_v1]
+[Checkpoint] best_model.zip came from training step 1,250,001 (obs_v=2, val/mean_delay_core=16.15 s; training/sumo/runs/ppo_v2_1p5m_s0/best_state.json)
+[Timing] evaluate.py | spawn_eval_workers_v2: 0.01 s (0.00 min)
+Evaluating v2_best_det (training/sumo/runs/ppo_v2_1p5m_s0/best_model.zip, obs_v2, deterministic=True) on 80 dev episodes...
+[Timing] evaluate.py | eval_v2_best_det: 147.93 s (2.47 min) [80_episodes_obs_v2]
+[Checkpoint] final_model.zip: trained to step 1,500,672
+Evaluating v2_final_det (training/sumo/runs/ppo_v2_1p5m_s0/final_model.zip, obs_v2, deterministic=True) on 80 dev episodes...
+[Timing] evaluate.py | eval_v2_final_det: 133.84 s (2.23 min) [80_episodes_obs_v2]
+Saved 240 agent test rows to results/v1_vs_v2_dev_eval.csv
+
+=== Unified SUMO Comparison (DEV Seeds: 100,000..100,019) ===
+Scenario   | Controller                 |     Avg Delay (s) | Switch% | Chg/ep | MaxG(s) | AvgQueue |  Served | Backlog | MaxWait
+---------------------------------------------------------------------------------------------------------------------------------
+balanced   | V2_FINAL_DET               |   16.36 ±   1.77 |   17.7% |  123.5 |    54.0 |     4.98 |  1665.0 |    0.10 |    52.6
+balanced   | V2_BEST_DET                |   16.61 ±   1.78 |   18.4% |  129.1 |    49.3 |     4.97 |  1665.2 |    0.10 |    49.5
+balanced   | V1_BEST_DET                |   16.67 ±   1.88 |   18.3% |  128.7 |    48.5 |     4.99 |  1664.6 |    0.10 |    47.6
+balanced   | Webster (23/23s)           |   20.54 ±   2.04 |       - |      - |       - |     6.02 |  1664.2 |    0.10 |       -
+balanced   | Tuned Fixed (20/20s)       |   20.84 ±   2.19 |       - |      - |       - |     5.88 |  1664.3 |    0.10 |       -
+balanced   | Capped <=60s (20/20s)      |   20.84 ±   2.19 |       - |      - |       - |     5.88 |  1664.3 |    0.10 |       -
+balanced   | Queue Heuristic 5s (k=8)   |   23.21 ±   2.70 |       - |      - |       - |     6.83 |  1664.8 |    0.10 |       -
+balanced   | Queue Heuristic (k=12)     |   26.09 ±   5.14 |       - |      - |       - |     8.56 |  1664.0 |    0.10 |       -
+---------------------------------------------------------------------------------------------------------------------------------
+asymmetric | V2_BEST_DET                |   17.44 ±   2.01 |   14.7% |   98.4 |    93.4 |     5.87 |  1838.5 |    0.15 |    92.4
+asymmetric | V2_FINAL_DET               |   17.73 ±   1.76 |   13.0% |   87.0 |   112.0 |     6.20 |  1838.1 |    0.15 |   109.8
+asymmetric | V1_BEST_DET                |   18.19 ±   2.13 |   16.4% |  109.2 |    71.1 |     5.86 |  1838.3 |    0.15 |    69.7
+asymmetric | Tuned Fixed (60/20s)       |   22.49 ±   1.96 |       - |      - |       - |     7.99 |  1834.5 |    0.15 |       -
+asymmetric | Capped <=60s (60/20s)      |   22.49 ±   1.96 |       - |      - |       - |     7.99 |  1834.5 |    0.15 |       -
+asymmetric | Queue Heuristic 5s (k=10)  |   25.26 ±   3.79 |       - |      - |       - |     8.25 |  1837.5 |    0.20 |       -
+asymmetric | Queue Heuristic (k=12)     |   26.24 ±   3.51 |       - |      - |       - |     8.99 |  1837.1 |    0.20 |       -
+asymmetric | Webster (44/15s)           |   38.71 ±   9.91 |       - |      - |       - |    14.22 |  1826.0 |    0.70 |       -
+---------------------------------------------------------------------------------------------------------------------------------
+shifting   | V2_BEST_DET                |   17.61 ±   1.86 |   14.7% |  100.5 |    87.4 |     5.94 |  1839.0 |    0.15 |    85.5
+shifting   | V2_FINAL_DET               |   17.75 ±   1.58 |   13.5% |   92.2 |   105.3 |     6.12 |  1839.3 |    0.15 |   103.4
+shifting   | V1_BEST_DET                |   18.10 ±   1.95 |   15.0% |  101.5 |    92.0 |     6.02 |  1839.5 |    0.20 |    90.8
+shifting   | Queue Heuristic 5s (k=12)  |   24.85 ±   1.97 |       - |      - |       - |     8.87 |  1839.2 |    0.15 |       -
+shifting   | Queue Heuristic (k=12)     |   26.57 ±   3.85 |       - |      - |       - |     9.05 |  1836.9 |    0.25 |       -
+shifting   | Tuned Fixed (130/110s)     |  118.85 ±  13.05 |       - |      - |       - |    31.55 |  1722.8 |  104.10 |       -
+shifting   | Capped <=60s (60/50s)      |  142.69 ±  17.70 |       - |      - |       - |    28.87 |  1674.7 |  155.65 |       -
+shifting   | Webster (29/29s)           |  231.10 ±  26.66 |       - |      - |       - |    33.13 |  1692.8 |  142.65 |       -
+---------------------------------------------------------------------------------------------------------------------------------
+overload   | Tuned Fixed (240/100s)     |  113.50 ±  23.33 |       - |      - |       - |    48.26 |  2424.8 |   50.85 |       -
+overload   | V2_FINAL_DET               |  125.46 ±  33.85 |    6.1% |   41.0 |   166.7 |    34.16 |  2368.6 |  100.15 |   279.8
+overload   | Webster (324/136s)         |  127.60 ±  21.69 |       - |      - |       - |    51.22 |  2429.2 |   55.80 |       -
+overload   | Queue Heuristic 5s (k=40)  |  154.33 ±  49.25 |       - |      - |       - |    40.66 |  2335.7 |  136.55 |       -
+overload   | V2_BEST_DET                |  175.94 ±  49.40 |    9.6% |   67.0 |   125.5 |    33.82 |  2277.0 |  185.05 |   416.0
+overload   | Queue Heuristic (k=30)     |  192.78 ±  52.26 |       - |      - |       - |    35.73 |  2268.8 |  201.70 |       -
+overload   | Capped <=60s (60/20s)      |  207.41 ±  37.03 |       - |      - |       - |    47.86 |  2253.7 |  192.25 |       -
+overload   | V1_BEST_DET                |  239.04 ±  47.83 |   12.2% |   85.5 |    69.8 |    37.32 |  2185.9 |  264.75 |   554.8
+---------------------------------------------------------------------------------------------------------------------------------
+
+=== Paired Per-Seed Delay Difference (Agent - Baseline, Mean & 95% CI over Dev Seeds) ===
+Scenario   | Agent Policy           | vs. Baseline         | Mean Diff (s) |             95% CI (s) | Significant?
+------------------------------------------------------------------------------------------------------------------
+balanced   | v1_best_det            | Best Tuned Fixed     |        -4.17s | [    -4.68,     -3.67] | BETTER (CI < 0)
+balanced   | v1_best_det            | Best Queue Heuristic |        -9.42s | [   -11.31,     -7.54] | BETTER (CI < 0)
+balanced   | v1_best_det            | Queue Heuristic 5s   |        -6.54s | [    -7.17,     -5.91] | BETTER (CI < 0)
+balanced   | v2_best_det            | Best Tuned Fixed     |        -4.24s | [    -4.83,     -3.64] | BETTER (CI < 0)
+balanced   | v2_best_det            | Best Queue Heuristic |        -9.48s | [   -11.49,     -7.48] | BETTER (CI < 0)
+balanced   | v2_best_det            | Queue Heuristic 5s   |        -6.60s | [    -7.39,     -5.81] | BETTER (CI < 0)
+balanced   | v2_final_det           | Best Tuned Fixed     |        -4.48s | [    -4.96,     -4.01] | BETTER (CI < 0)
+balanced   | v2_final_det           | Best Queue Heuristic |        -9.73s | [   -11.70,     -7.77] | BETTER (CI < 0)
+balanced   | v2_final_det           | Queue Heuristic 5s   |        -6.85s | [    -7.51,     -6.19] | BETTER (CI < 0)
+------------------------------------------------------------------------------------------------------------------
+asymmetric | v1_best_det            | Best Tuned Fixed     |        -4.30s | [    -4.97,     -3.63] | BETTER (CI < 0)
+asymmetric | v1_best_det            | Best Queue Heuristic |        -8.05s | [    -8.98,     -7.11] | BETTER (CI < 0)
+asymmetric | v1_best_det            | Queue Heuristic 5s   |        -7.07s | [    -8.14,     -6.00] | BETTER (CI < 0)
+asymmetric | v2_best_det            | Best Tuned Fixed     |        -5.05s | [    -5.66,     -4.44] | BETTER (CI < 0)
+asymmetric | v2_best_det            | Best Queue Heuristic |        -8.80s | [    -9.77,     -7.82] | BETTER (CI < 0)
+asymmetric | v2_best_det            | Queue Heuristic 5s   |        -7.82s | [    -8.95,     -6.69] | BETTER (CI < 0)
+asymmetric | v2_final_det           | Best Tuned Fixed     |        -4.76s | [    -5.38,     -4.15] | BETTER (CI < 0)
+asymmetric | v2_final_det           | Best Queue Heuristic |        -8.51s | [    -9.58,     -7.44] | BETTER (CI < 0)
+asymmetric | v2_final_det           | Queue Heuristic 5s   |        -7.53s | [    -8.69,     -6.38] | BETTER (CI < 0)
+------------------------------------------------------------------------------------------------------------------
+shifting   | v1_best_det            | Best Tuned Fixed     |      -100.75s | [  -106.62,    -94.88] | BETTER (CI < 0)
+shifting   | v1_best_det            | Best Queue Heuristic |        -8.47s | [    -9.67,     -7.26] | BETTER (CI < 0)
+shifting   | v1_best_det            | Queue Heuristic 5s   |        -6.75s | [    -7.37,     -6.13] | BETTER (CI < 0)
+shifting   | v2_best_det            | Best Tuned Fixed     |      -101.24s | [  -107.24,    -95.24] | BETTER (CI < 0)
+shifting   | v2_best_det            | Best Queue Heuristic |        -8.96s | [   -10.20,     -7.71] | BETTER (CI < 0)
+shifting   | v2_best_det            | Queue Heuristic 5s   |        -7.24s | [    -7.85,     -6.62] | BETTER (CI < 0)
+shifting   | v2_final_det           | Best Tuned Fixed     |      -101.10s | [  -106.97,    -95.23] | BETTER (CI < 0)
+shifting   | v2_final_det           | Best Queue Heuristic |        -8.81s | [   -10.15,     -7.48] | BETTER (CI < 0)
+shifting   | v2_final_det           | Queue Heuristic 5s   |        -7.10s | [    -7.74,     -6.45] | BETTER (CI < 0)
+------------------------------------------------------------------------------------------------------------------
+overload   | v1_best_det            | Best Tuned Fixed     |      +125.54s | [  +110.19,   +140.89] | WORSE (CI > 0)
+overload   | v1_best_det            | Best Queue Heuristic |       +46.26s | [   +39.57,    +52.96] | WORSE (CI > 0)
+overload   | v1_best_det            | Queue Heuristic 5s   |       +84.72s | [   +76.62,    +92.81] | WORSE (CI > 0)
+overload   | v2_best_det            | Best Tuned Fixed     |       +62.44s | [   +47.46,    +77.41] | WORSE (CI > 0)
+overload   | v2_best_det            | Best Queue Heuristic |       -16.84s | [   -23.64,    -10.04] | BETTER (CI < 0)
+overload   | v2_best_det            | Queue Heuristic 5s   |       +21.61s | [   +14.15,    +29.07] | WORSE (CI > 0)
+overload   | v2_final_det           | Best Tuned Fixed     |       +11.95s | [    +4.47,    +19.44] | WORSE (CI > 0)
+overload   | v2_final_det           | Best Queue Heuristic |       -67.32s | [   -78.52,    -56.12] | BETTER (CI < 0)
+overload   | v2_final_det           | Queue Heuristic 5s   |       -28.87s | [   -39.08,    -18.66] | BETTER (CI < 0)
+------------------------------------------------------------------------------------------------------------------
+Saved sorted comparison plot to docs/ai_vs_baselines_v1_v2.png
+[Timing] evaluate.py | tables_and_plot: 1.51 s (0.03 min)
+[Timing] evaluate.py | total: 438.11 s (7.30 min)

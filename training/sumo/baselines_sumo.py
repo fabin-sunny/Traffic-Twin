@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 import csv
 from datetime import datetime, timezone
+import json
 import math
 import os
 from pathlib import Path
@@ -128,11 +129,11 @@ def _heuristic_exceeds_threshold(
 
 
 # Evaluates one 3,600 s SUMO episode (fixed pair, tick heuristic, or 5 s queue_heuristic_5s) in a worker process.
-# Uses per-worker env caching over libsumo and returns metrics, conservation, and signal-switching stats.
+# Uses per-worker env caching over libsumo and returns metrics, conservation, switching, and max_wait stats.
 def _run_task(
     task: tuple[str, str, float, float, int]
 ) -> tuple[
-    str, str, float, float, int, float, float, int, int, int, int, int, int, float, int, float
+    str, str, float, float, int, float, float, int, int, int, int, int, int, float, int, float, float
 ]:
     global _WORKER_ENV, _WORKER_SCENARIO
     scenario, policy_name, param_a, param_b, seed = task
@@ -216,6 +217,7 @@ def _run_task(
         switch_frac,
         _WORKER_ENV.phase_changes,
         _WORKER_ENV.longest_green_s,
+        summary.max_wait,
     )
 
 
@@ -225,7 +227,7 @@ def run_sumo_batch(
     tasks: list[tuple[str, str, float, float, int]],
     label: str = "SUMO batch",
 ) -> list[
-    tuple[str, str, float, float, int, float, float, int, int, int, int, int, int, float, int, float]
+    tuple[str, str, float, float, int, float, float, int, int, int, int, int, int, float, int, float, float]
 ]:
     workers = min(os.cpu_count() or 4, 8)
     print(f"Running {len(tasks)} {label} episodes (3600 s each) across {workers} workers...")
@@ -332,6 +334,46 @@ def sweep_and_eval_queue_heuristic_5s(
     return best_k, test_rows
 
 
+# Computes and saves the mean deterministic fixed-time reference delay per scenario on seeds 200,000..200,004.
+# Uses each scenario's tuned best fixed pair from results/sumo_baselines.csv so train.py normalizes val/score_all cleanly.
+def compute_and_save_validation_reference_delays(
+    baselines_csv: Path | None = None,
+    out_json: Path | None = None,
+    val_seeds: tuple[int, ...] = tuple(200_000 + i for i in range(5)),
+) -> dict[str, Any]:
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    if baselines_csv is None:
+        baselines_csv = repo_root / "results" / "sumo_baselines.csv"
+    if out_json is None:
+        out_json = repo_root / "results" / "validation_reference_delays.json"
+
+    best_fixed: dict[str, tuple[float, float]] = {}
+    with baselines_csv.open(newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["policy"] == "fixed":
+                best_fixed[r["scenario"]] = (float(r["param_a"]), float(r["param_b"]))
+
+    tasks = [
+        (sc, "fixed", best_fixed[sc][0], best_fixed[sc][1], seed)
+        for sc in SCENARIOS
+        for seed in val_seeds
+    ]
+    rows = run_sumo_batch(tasks, label="SUMO validation reference fixed")
+    ref_delays: dict[str, float] = {}
+    for sc in SCENARIOS:
+        sc_rows = [r for r in rows if r[0] == sc]
+        ref_delays[sc] = sum(float(r[5]) for r in sc_rows) / len(sc_rows)
+
+    payload = {
+        "seeds": list(val_seeds),
+        "fixed_pairs": {sc: list(best_fixed[sc]) for sc in SCENARIOS},
+        "reference_delays": ref_delays,
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return payload
+
+
 # Replaces any prior rows for `policy_name` inside `csv_path` with `new_rows` and preserves all other baselines.
 # Enables appending queue_heuristic_5s into results/sumo_baselines.csv without re-running the full 2D grid sweep.
 def merge_policy_into_sumo_csv(
@@ -373,9 +415,18 @@ def main() -> None:
         action="store_true",
         help="Only sweep/evaluate queue_heuristic_5s and merge into results/sumo_baselines.csv.",
     )
+    parser.add_argument(
+        "--val-ref-only",
+        action="store_true",
+        help="Only compute and save results/validation_reference_delays.json on seeds 200,000..200,004.",
+    )
     args = parser.parse_args()
 
     out_path = repo_root / "results" / "sumo_baselines.csv"
+    if args.val_ref_only:
+        payload = compute_and_save_validation_reference_delays(baselines_csv=out_path)
+        print("Saved results/validation_reference_delays.json:", json.dumps(payload, indent=2))
+        return
     if args.heuristic_5s_only:
         _best_k5, h5_test_rows = sweep_and_eval_queue_heuristic_5s()
         merge_policy_into_sumo_csv(out_path, "queue_heuristic_5s", h5_test_rows)

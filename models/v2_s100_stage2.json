@@ -1,0 +1,102 @@
+{
+  "criterion": "val/score_all_stage2",
+  "stage": 2,
+  "selected_label": "best_model.zip",
+  "source_checkpoint": "training/sumo/runs/ppo_v2_1p5m_s100/best_model.zip",
+  "num_timesteps": 1450002,
+  "obs_version": 2,
+  "stage1_score_all": 0.999847105879114,
+  "stage2_score_all": 1.029304806078245,
+  "scenario_delays": {
+    "balanced": 16.22425432719056,
+    "asymmetric": 16.683091868205423,
+    "shifting": 16.833312716980636,
+    "overload": 241.41108216836352
+  },
+  "reference_delays": {
+    "balanced": 20.067530400960234,
+    "asymmetric": 22.12815191374836,
+    "shifting": 123.91978602649695,
+    "overload": 99.79931487785879
+  },
+  "stage1_seeds": [
+    200000,
+    200001,
+    200002,
+    200003,
+    200004
+  ],
+  "stage2_seeds": [
+    200100,
+    200101,
+    200102,
+    200103,
+    200104,
+    200105,
+    200106,
+    200107,
+    200108,
+    200109,
+    200110,
+    200111,
+    200112,
+    200113,
+    200114,
+    200115,
+    200116,
+    200117,
+    200118,
+    200119
+  ],
+  "stage2_candidates": [
+    {
+      "label": "best_model.zip",
+      "step": 1450002,
+      "stage1_score_all": 0.999847105879114,
+      "stage2_score_all": 1.029304806078245,
+      "scenario_delays": {
+        "balanced": 16.22425432719056,
+        "asymmetric": 16.683091868205423,
+        "shifting": 16.833312716980636,
+        "overload": 241.41108216836352
+      }
+    },
+    {
+      "label": "final_model.zip",
+      "step": 1500672,
+      "stage1_score_all": 1.0298242015743178,
+      "stage2_score_all": 1.0596717305657044,
+      "scenario_delays": {
+        "balanced": 16.43502293793879,
+        "asymmetric": 17.040976360836183,
+        "shifting": 17.289186897908372,
+        "overload": 250.5040652284125
+      }
+    },
+    {
+      "label": "model_1500000_steps.zip",
+      "step": 1500000,
+      "stage1_score_all": 1.0298242015743178,
+      "stage2_score_all": 1.0596717305657044,
+      "scenario_delays": {
+        "balanced": 16.43502293793879,
+        "asymmetric": 17.040976360836183,
+        "shifting": 17.289186897908372,
+        "overload": 250.5040652284125
+      }
+    },
+    {
+      "label": "model_1400001_steps.zip",
+      "step": 1400001,
+      "stage1_score_all": 1.0383090600223954,
+      "stage2_score_all": 1.0682438242340175,
+      "scenario_delays": {
+        "balanced": 16.43011030429803,
+        "asymmetric": 17.009892237317764,
+        "shifting": 17.1627337227972,
+        "overload": 254.1924837930225
+      }
+    }
+  ],
+  "elapsed_seconds": 1255.96
+}
