@@ -1,0 +1,183 @@
+=== Final Multi-Seed Report [RUST] (FINAL: 40 seeds 500000..500039) ===
+
+--- (a) Mean Delay (s) per Scenario, AI Seed & Frozen Baseline (Mean +/- Std across eval seeds) ---
+Scenario   | Controller                 | Param       | Mean +/- Std Delay (s)
+------------------------------------------------------------------------------
+balanced   | v2_s0                      | obs_v2      |     12.29 +/-   0.79 s
+balanced   | v2_s100                    | obs_v2      |     12.48 +/-   0.93 s
+balanced   | v2_s200                    | obs_v2      |     13.20 +/-   0.72 s
+balanced   | Rust Tuned Fixed (20/20s)  | 20/20s      |     17.59 +/-   1.57 s
+balanced   | SUMO Tuned Fixed (20/20s)  | 20/20s      |     17.59 +/-   1.57 s
+balanced   | Webster (22/22s)           | 22/22s      |     16.18 +/-   1.24 s
+balanced   | Tick Heuristic (k=8)       | k=8         |     19.56 +/-   2.69 s
+balanced   | 5s Heuristic (k=8)         | k=8         |     19.16 +/-   1.37 s
+------------------------------------------------------------------------------
+asymmetric | v2_s0                      | obs_v2      |     14.50 +/-   1.26 s
+asymmetric | v2_s100                    | obs_v2      |     13.40 +/-   1.31 s
+asymmetric | v2_s200                    | obs_v2      |     13.24 +/-   1.14 s
+asymmetric | Rust Tuned Fixed (50/20s)  | 50/20s      |     18.04 +/-   1.37 s
+asymmetric | SUMO Tuned Fixed (60/20s)  | 60/20s      |     19.01 +/-   1.89 s
+asymmetric | Webster (42/14s)           | 42/14s      |     16.86 +/-   1.94 s
+asymmetric | Tick Heuristic (k=10)      | k=10        |     18.79 +/-   1.25 s
+asymmetric | 5s Heuristic (k=8)         | k=8         |     18.44 +/-   2.23 s
+------------------------------------------------------------------------------
+shifting   | v2_s0                      | obs_v2      |     13.92 +/-   1.07 s
+shifting   | v2_s100                    | obs_v2      |     13.42 +/-   1.07 s
+shifting   | v2_s200                    | obs_v2      |     14.51 +/-   1.01 s
+shifting   | Rust Tuned Fixed (80/70s)  | 80/70s      |     97.16 +/-  13.64 s
+shifting   | SUMO Tuned Fixed (130/110s) | 130/110s    |    107.99 +/-  12.15 s
+shifting   | Webster (28/28s)           | 28/28s      |    130.48 +/-  22.09 s
+shifting   | Tick Heuristic (k=10)      | k=10        |     18.98 +/-   1.25 s
+shifting   | 5s Heuristic (k=8)         | k=8         |     18.71 +/-   1.97 s
+------------------------------------------------------------------------------
+overload   | v2_s0                      | obs_v2      |     78.32 +/-  24.97 s
+overload   | v2_s100                    | obs_v2      |    117.52 +/-  37.67 s
+overload   | v2_s200                    | obs_v2      |     66.46 +/-  21.49 s
+overload   | Rust Tuned Fixed (100/40s) | 100/40s     |     69.77 +/-  17.63 s
+overload   | SUMO Tuned Fixed (240/100s) | 240/100s    |     91.41 +/-  15.20 s
+overload   | Webster (218/92s)          | 218/92s     |     93.04 +/-  17.04 s
+overload   | Tick Heuristic (k=30)      | k=30        |     89.25 +/-  32.04 s
+overload   | 5s Heuristic (k=30)        | k=30        |     74.40 +/-  26.17 s
+------------------------------------------------------------------------------
+
+--- (b) Across-Seed AI Summary (3 Training Seeds: s0, s100, s200 Mean Delay Statistics) ---
+Scenario   | AI Mean (s) | Across-Seed Std | Min Seed (s) | Max Seed (s)
+----------------------------------------------------------------------
+balanced   |      12.66s |           0.48s |       12.29s |       13.20s
+asymmetric |      13.71s |           0.69s |       13.24s |       14.50s
+shifting   |      13.95s |           0.54s |       13.42s |       14.51s
+overload   |      87.43s |          26.72s |       66.46s |      117.52s
+
+--- (c) Paired Per-Seed Delay Difference (AI Seed - Baseline, Mean & 95% CI across eval seeds) ---
+Scenario   | AI Seed  | Baseline         |  Mean Diff |                95% CI | Sig?
+----------------------------------------------------------------------------------------
+balanced   | v2_s0    | Rust Tuned Fixed |     -5.30s | [   -5.69,    -4.91] | BETTER (CI < 0)
+balanced   | v2_s100  | Rust Tuned Fixed |     -5.12s | [   -5.49,    -4.74] | BETTER (CI < 0)
+balanced   | v2_s200  | Rust Tuned Fixed |     -4.39s | [   -4.81,    -3.97] | BETTER (CI < 0)
+balanced   | v2_s0    | SUMO Tuned Fixed |     -5.30s | [   -5.69,    -4.91] | BETTER (CI < 0)
+balanced   | v2_s100  | SUMO Tuned Fixed |     -5.12s | [   -5.49,    -4.74] | BETTER (CI < 0)
+balanced   | v2_s200  | SUMO Tuned Fixed |     -4.39s | [   -4.81,    -3.97] | BETTER (CI < 0)
+balanced   | v2_s0    | Webster          |     -3.89s | [   -4.23,    -3.56] | BETTER (CI < 0)
+balanced   | v2_s100  | Webster          |     -3.71s | [   -4.04,    -3.37] | BETTER (CI < 0)
+balanced   | v2_s200  | Webster          |     -2.98s | [   -3.30,    -2.66] | BETTER (CI < 0)
+balanced   | v2_s0    | Tick Heuristic   |     -7.27s | [   -8.02,    -6.51] | BETTER (CI < 0)
+balanced   | v2_s100  | Tick Heuristic   |     -7.08s | [   -7.85,    -6.31] | BETTER (CI < 0)
+balanced   | v2_s200  | Tick Heuristic   |     -6.35s | [   -7.15,    -5.56] | BETTER (CI < 0)
+balanced   | v2_s0    | 5s Heuristic     |     -6.87s | [   -7.22,    -6.51] | BETTER (CI < 0)
+balanced   | v2_s100  | 5s Heuristic     |     -6.68s | [   -7.05,    -6.31] | BETTER (CI < 0)
+balanced   | v2_s200  | 5s Heuristic     |     -5.95s | [   -6.35,    -5.56] | BETTER (CI < 0)
+----------------------------------------------------------------------------------------
+asymmetric | v2_s0    | Rust Tuned Fixed |     -3.54s | [   -3.83,    -3.24] | BETTER (CI < 0)
+asymmetric | v2_s100  | Rust Tuned Fixed |     -4.64s | [   -4.93,    -4.35] | BETTER (CI < 0)
+asymmetric | v2_s200  | Rust Tuned Fixed |     -4.81s | [   -5.05,    -4.56] | BETTER (CI < 0)
+asymmetric | v2_s0    | SUMO Tuned Fixed |     -4.51s | [   -4.92,    -4.10] | BETTER (CI < 0)
+asymmetric | v2_s100  | SUMO Tuned Fixed |     -5.61s | [   -5.97,    -5.26] | BETTER (CI < 0)
+asymmetric | v2_s200  | SUMO Tuned Fixed |     -5.78s | [   -6.20,    -5.36] | BETTER (CI < 0)
+asymmetric | v2_s0    | Webster          |     -2.36s | [   -2.76,    -1.96] | BETTER (CI < 0)
+asymmetric | v2_s100  | Webster          |     -3.46s | [   -3.81,    -3.12] | BETTER (CI < 0)
+asymmetric | v2_s200  | Webster          |     -3.63s | [   -4.01,    -3.25] | BETTER (CI < 0)
+asymmetric | v2_s0    | Tick Heuristic   |     -4.29s | [   -4.60,    -3.98] | BETTER (CI < 0)
+asymmetric | v2_s100  | Tick Heuristic   |     -5.39s | [   -5.63,    -5.15] | BETTER (CI < 0)
+asymmetric | v2_s200  | Tick Heuristic   |     -5.56s | [   -5.83,    -5.29] | BETTER (CI < 0)
+asymmetric | v2_s0    | 5s Heuristic     |     -3.94s | [   -4.38,    -3.49] | BETTER (CI < 0)
+asymmetric | v2_s100  | 5s Heuristic     |     -5.04s | [   -5.44,    -4.64] | BETTER (CI < 0)
+asymmetric | v2_s200  | 5s Heuristic     |     -5.20s | [   -5.65,    -4.76] | BETTER (CI < 0)
+----------------------------------------------------------------------------------------
+shifting   | v2_s0    | Rust Tuned Fixed |    -83.25s | [  -87.65,   -78.84] | BETTER (CI < 0)
+shifting   | v2_s100  | Rust Tuned Fixed |    -83.74s | [  -88.12,   -79.37] | BETTER (CI < 0)
+shifting   | v2_s200  | Rust Tuned Fixed |    -82.66s | [  -87.06,   -78.25] | BETTER (CI < 0)
+shifting   | v2_s0    | SUMO Tuned Fixed |    -94.07s | [  -97.98,   -90.16] | BETTER (CI < 0)
+shifting   | v2_s100  | SUMO Tuned Fixed |    -94.57s | [  -98.45,   -90.69] | BETTER (CI < 0)
+shifting   | v2_s200  | SUMO Tuned Fixed |    -93.48s | [  -97.38,   -89.58] | BETTER (CI < 0)
+shifting   | v2_s0    | Webster          |   -116.56s | [ -123.81,  -109.30] | BETTER (CI < 0)
+shifting   | v2_s100  | Webster          |   -117.06s | [ -124.30,  -109.82] | BETTER (CI < 0)
+shifting   | v2_s200  | Webster          |   -115.97s | [ -123.24,  -108.70] | BETTER (CI < 0)
+shifting   | v2_s0    | Tick Heuristic   |     -5.06s | [   -5.32,    -4.80] | BETTER (CI < 0)
+shifting   | v2_s100  | Tick Heuristic   |     -5.56s | [   -5.79,    -5.33] | BETTER (CI < 0)
+shifting   | v2_s200  | Tick Heuristic   |     -4.47s | [   -4.76,    -4.18] | BETTER (CI < 0)
+shifting   | v2_s0    | 5s Heuristic     |     -4.79s | [   -5.24,    -4.35] | BETTER (CI < 0)
+shifting   | v2_s100  | 5s Heuristic     |     -5.29s | [   -5.71,    -4.88] | BETTER (CI < 0)
+shifting   | v2_s200  | 5s Heuristic     |     -4.20s | [   -4.69,    -3.72] | BETTER (CI < 0)
+----------------------------------------------------------------------------------------
+overload   | v2_s0    | Rust Tuned Fixed |     +8.55s | [   +4.61,   +12.49] | WORSE (CI > 0)
+overload   | v2_s100  | Rust Tuned Fixed |    +47.75s | [  +39.85,   +55.64] | WORSE (CI > 0)
+overload   | v2_s200  | Rust Tuned Fixed |     -3.32s | [   -5.74,    -0.90] | BETTER (CI < 0)
+overload   | v2_s0    | SUMO Tuned Fixed |    -13.09s | [  -17.54,    -8.64] | BETTER (CI < 0)
+overload   | v2_s100  | SUMO Tuned Fixed |    +26.11s | [  +17.45,   +34.77] | WORSE (CI > 0)
+overload   | v2_s200  | SUMO Tuned Fixed |    -24.96s | [  -28.02,   -21.89] | BETTER (CI < 0)
+overload   | v2_s0    | Webster          |    -14.72s | [  -18.63,   -10.81] | BETTER (CI < 0)
+overload   | v2_s100  | Webster          |    +24.48s | [  +16.46,   +32.50] | WORSE (CI > 0)
+overload   | v2_s200  | Webster          |    -26.58s | [  -29.17,   -24.00] | BETTER (CI < 0)
+overload   | v2_s0    | Tick Heuristic   |    -10.92s | [  -14.43,    -7.41] | BETTER (CI < 0)
+overload   | v2_s100  | Tick Heuristic   |    +28.28s | [  +24.34,   +32.21] | WORSE (CI > 0)
+overload   | v2_s200  | Tick Heuristic   |    -22.79s | [  -27.45,   -18.13] | BETTER (CI < 0)
+overload   | v2_s0    | 5s Heuristic     |     +3.93s | [   +1.48,    +6.37] | WORSE (CI > 0)
+overload   | v2_s100  | 5s Heuristic     |    +43.12s | [  +37.72,   +48.52] | WORSE (CI > 0)
+overload   | v2_s200  | 5s Heuristic     |     -7.94s | [  -10.91,    -4.97] | BETTER (CI < 0)
+----------------------------------------------------------------------------------------
+
+--- (c2) Significant AI Win Counts vs. Each Baseline (out of 3 training seeds; CI < 0) ---
+  balanced   | vs Rust Tuned Fixed: 3/3 training seeds significantly BETTER (CI < 0)
+  balanced   | vs SUMO Tuned Fixed: 3/3 training seeds significantly BETTER (CI < 0)
+  balanced   | vs Webster         : 3/3 training seeds significantly BETTER (CI < 0)
+  balanced   | vs Tick Heuristic  : 3/3 training seeds significantly BETTER (CI < 0)
+  balanced   | vs 5s Heuristic    : 3/3 training seeds significantly BETTER (CI < 0)
+  asymmetric | vs Rust Tuned Fixed: 3/3 training seeds significantly BETTER (CI < 0)
+  asymmetric | vs SUMO Tuned Fixed: 3/3 training seeds significantly BETTER (CI < 0)
+  asymmetric | vs Webster         : 3/3 training seeds significantly BETTER (CI < 0)
+  asymmetric | vs Tick Heuristic  : 3/3 training seeds significantly BETTER (CI < 0)
+  asymmetric | vs 5s Heuristic    : 3/3 training seeds significantly BETTER (CI < 0)
+  shifting   | vs Rust Tuned Fixed: 3/3 training seeds significantly BETTER (CI < 0)
+  shifting   | vs SUMO Tuned Fixed: 3/3 training seeds significantly BETTER (CI < 0)
+  shifting   | vs Webster         : 3/3 training seeds significantly BETTER (CI < 0)
+  shifting   | vs Tick Heuristic  : 3/3 training seeds significantly BETTER (CI < 0)
+  shifting   | vs 5s Heuristic    : 3/3 training seeds significantly BETTER (CI < 0)
+  overload   | vs Rust Tuned Fixed: 1/3 training seeds significantly BETTER (CI < 0)
+  overload   | vs SUMO Tuned Fixed: 2/3 training seeds significantly BETTER (CI < 0)
+  overload   | vs Webster         : 2/3 training seeds significantly BETTER (CI < 0)
+  overload   | vs Tick Heuristic  : 2/3 training seeds significantly BETTER (CI < 0)
+  overload   | vs 5s Heuristic    : 1/3 training seeds significantly BETTER (CI < 0)
+
+--- (d) Queue, Wait, Throughput & Backlog Metrics (Mean across eval seeds) ---
+Scenario   | Controller         | AvgQueue | MaxQueue |   Served |  Backlog | MaxWait(s)
+------------------------------------------------------------------------------------
+balanced   | AI_3SEED_MEAN      |     3.56 |    15.61 |   1646.7 |     0.03 |       45.7
+balanced   | v2_s0              |     3.42 |    15.10 |   1646.7 |     0.03 |       45.8
+balanced   | v2_s100            |     3.41 |    14.30 |   1646.5 |     0.03 |       39.8
+balanced   | v2_s200            |     3.85 |    17.43 |   1646.9 |     0.03 |       51.7
+balanced   | Rust Tuned Fixed   |     5.07 |    18.73 |   1646.0 |     0.03 |       23.5
+balanced   | SUMO Tuned Fixed   |     5.07 |    18.73 |   1646.0 |     0.03 |       23.5
+balanced   | Webster            |     4.70 |    17.75 |   1646.7 |     0.03 |       24.4
+balanced   | Tick Heuristic     |     5.76 |    16.60 |   1645.8 |     0.03 |       61.3
+balanced   | 5s Heuristic       |     5.95 |    15.95 |   1646.6 |     0.03 |       62.3
+------------------------------------------------------------------------------------
+asymmetric | AI_3SEED_MEAN      |     4.42 |    17.28 |   1834.3 |     0.17 |       83.8
+asymmetric | v2_s0              |     5.01 |    17.60 |   1834.3 |     0.17 |      103.8
+asymmetric | v2_s100            |     4.10 |    16.02 |   1834.5 |     0.17 |       69.7
+asymmetric | v2_s200            |     4.13 |    18.23 |   1834.3 |     0.17 |       77.8
+asymmetric | Rust Tuned Fixed   |     5.92 |    20.38 |   1830.7 |     0.17 |       53.1
+asymmetric | SUMO Tuned Fixed   |     6.80 |    20.27 |   1829.0 |     0.17 |       63.1
+asymmetric | Webster            |     5.31 |    17.12 |   1832.6 |     0.17 |       43.7
+asymmetric | Tick Heuristic     |     6.50 |    16.02 |   1833.5 |     0.17 |      115.7
+asymmetric | 5s Heuristic       |     5.95 |    16.93 |   1834.9 |     0.17 |      104.0
+------------------------------------------------------------------------------------
+shifting   | AI_3SEED_MEAN      |     4.56 |    18.34 |   1831.5 |     0.15 |       89.2
+shifting   | v2_s0              |     4.62 |    17.18 |   1832.3 |     0.15 |       94.9
+shifting   | v2_s100            |     4.12 |    15.97 |   1831.5 |     0.15 |       69.9
+shifting   | v2_s200            |     4.96 |    21.88 |   1830.6 |     0.15 |      102.9
+shifting   | Rust Tuned Fixed   |    27.04 |    68.72 |   1740.6 |    65.92 |      247.0
+shifting   | SUMO Tuned Fixed   |    31.38 |    72.03 |   1740.2 |    72.50 |      273.8
+shifting   | Webster            |    23.58 |    46.52 |   1758.3 |    57.83 |      277.1
+shifting   | Tick Heuristic     |     6.52 |    16.10 |   1831.3 |     0.17 |      115.0
+shifting   | 5s Heuristic       |     6.01 |    17.55 |   1831.5 |     0.15 |      100.9
+------------------------------------------------------------------------------------
+overload   | AI_3SEED_MEAN      |    23.61 |    55.01 |   2411.4 |    51.56 |      198.3
+overload   | v2_s0              |    24.05 |    63.55 |   2426.4 |    37.33 |      183.9
+overload   | v2_s100            |    22.65 |    45.55 |   2366.0 |    93.75 |      262.2
+overload   | v2_s200            |    24.13 |    55.92 |   2441.7 |    23.60 |      148.8
+overload   | Rust Tuned Fixed   |    30.03 |    53.75 |   2446.1 |    14.78 |      137.4
+overload   | SUMO Tuned Fixed   |    42.45 |    75.22 |   2447.9 |    37.67 |      247.4
+overload   | Webster            |    42.10 |    75.40 |   2440.8 |    41.38 |      232.2
+overload   | Tick Heuristic     |    29.37 |    51.45 |   2420.3 |    43.08 |      192.9
+overload   | 5s Heuristic       |    27.73 |    49.55 |   2441.8 |    24.90 |      173.4
+------------------------------------------------------------------------------------
