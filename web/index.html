@@ -1,120 +1,472 @@
-<!-- Root HTML page for the full-window traffic simulation canvas, signal controls, and live metrics overlay. -->
+<!-- Side-by-side browser comparison of tuned Fixed Timer vs. SUMO-trained PPO AI policy running in sim-core WASM. -->
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kochi Traffic Digital Twin</title>
+    <title>Kochi Traffic Digital Twin — Fixed Timer vs. AI</title>
     <style>
-      html,
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --warn-bg: #fef3c7;
+        --warn-border: #f59e0b;
+        --warn-text: #92400e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #f8fafc;
+        padding: 16px;
+        background: var(--bg);
+        color: var(--text);
         font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.45;
       }
 
-      #sim-canvas {
-        display: block;
-        width: 100vw;
-        height: 100vh;
-      }
-
-      #hud {
-        position: fixed;
-        top: 12px;
-        left: 12px;
-        min-width: 245px;
-        padding: 10px 14px;
-        border-radius: 8px;
-        background: rgba(15, 23, 42, 0.88);
-        color: #f8fafc;
-        font-size: 13px;
-        line-height: 1.55;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-        user-select: none;
-      }
-
-      .hud-row {
+      .app {
+        max-width: 1400px;
+        margin: 0 auto;
         display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: 10px;
+      }
+
+      .toolbar-title {
+        font-weight: 700;
+        font-size: 16px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .toolbar select,
+      .toolbar input[type="number"],
+      .toolbar button,
+      .panel select {
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #475569;
+        padding: 4px 8px;
+      }
+
+      .toolbar select,
+      .toolbar input[type="number"] {
+        background: #1e293b;
+        color: #f8fafc;
+      }
+
+      .toolbar input[type="number"] {
+        width: 88px;
+      }
+
+      .toolbar button {
+        background: #2563eb;
+        color: #ffffff;
+        border-color: #1d4ed8;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .toolbar button.secondary {
+        background: #334155;
+        border-color: #475569;
+      }
+
+      .toolbar button:hover {
+        filter: brightness(1.08);
+      }
+
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .panels {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel,
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
         gap: 10px;
       }
 
-      .hud-divider {
-        margin: 6px 0;
-        border: 0;
-        border-top: 1px solid rgba(148, 163, 184, 0.28);
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
 
-      #hud select {
-        background: #1e293b;
-        color: #f8fafc;
-        border: 1px solid rgba(148, 163, 184, 0.4);
-        border-radius: 4px;
-        padding: 2px 6px;
+      .panel-header h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .badge {
         font-size: 12px;
-        cursor: pointer;
+        color: var(--muted);
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 10px;
       }
 
-      #hud input[type="range"] {
-        width: 108px;
-        cursor: pointer;
+      .sim-viewport {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #f8fafc;
+        overflow: hidden;
+      }
+
+      .sim-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .sim-3d-host {
+        width: 100%;
+        height: 100%;
+        display: none;
+      }
+
+      .sim-3d-overlay {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        padding: 3px 9px;
+        border-radius: 4px;
+        background: rgba(15, 23, 42, 0.82);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 600;
+        pointer-events: none;
+        display: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .metric {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 6px 8px;
+      }
+
+      .metric-label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .metric-value {
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .warn-note {
+        display: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn-text);
+      }
+
+      .warn-note.visible {
+        display: block;
+      }
+
+      .bottom-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .bottom-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .legend {
+        display: flex;
+        gap: 12px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .swatch {
+        width: 12px;
+        height: 3px;
+        border-radius: 2px;
+      }
+
+      #delay-chart {
+        width: 100%;
+        height: 170px;
+        display: block;
+      }
+
+      .help-box h3 {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .help-box p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .help-box a {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .help-box a:hover {
+        text-decoration: underline;
       }
     </style>
   </head>
   <body>
-    <canvas id="sim-canvas"></canvas>
-    <div id="hud">
-      <div class="hud-row">
-        <span>Sim Time:</span>
-        <strong id="sim-time">0.0 s</strong>
-      </div>
-      <div class="hud-row">
-        <span>Signal:</span>
-        <strong id="signal-state">Phase 0: Green</strong>
-      </div>
-      <div class="hud-row">
-        <span>Cars:</span>
-        <strong id="car-count">0</strong>
-      </div>
-      <div class="hud-row">
-        <span>Queue Length:</span>
-        <strong id="queue-length">0</strong>
-      </div>
-      <div class="hud-row">
-        <span>Avg Delay:</span>
-        <strong id="avg-delay">0.0 s</strong>
-      </div>
-      <div class="hud-row">
-        <span>Throughput:</span>
-        <strong id="throughput">0</strong>
-      </div>
-      <hr class="hud-divider" />
-      <div class="hud-row">
-        <label for="scenario-select">Scenario:</label>
-        <select id="scenario-select">
-          <option value="0" selected>Balanced</option>
-          <option value="1">Asymmetric</option>
-          <option value="2">Shifting</option>
-          <option value="3">Overload</option>
-        </select>
-      </div>
-      <div class="hud-row">
-        <label for="green-slider">Green:</label>
-        <input id="green-slider" type="range" min="15" max="60" step="5" value="30" />
-        <strong id="green-value">30 s</strong>
-      </div>
-      <div class="hud-row">
-        <label for="speed-slider">Speed:</label>
-        <input id="speed-slider" type="range" min="0.5" max="20" step="0.5" value="1" />
-        <strong id="speed-value">1.0x</strong>
-      </div>
-    </div>
+    <main class="app">
+      <header class="toolbar">
+        <div class="toolbar-title">Kalady Junction Digital Twin</div>
+        <div class="controls">
+          <label class="control-group">
+            <span>Scenario</span>
+            <select id="scenario-select">
+              <option value="0" selected>Balanced</option>
+              <option value="1">Asymmetric</option>
+              <option value="2">Shifting</option>
+              <option value="3">Overload</option>
+            </select>
+          </label>
+          <div class="control-group">
+            <label for="seed-input">Seed</label>
+            <input id="seed-input" type="number" min="1" step="1" value="100000" />
+            <button id="random-seed-btn" type="button" class="secondary">Random seed</button>
+          </div>
+          <label class="control-group">
+            <span>Speed</span>
+            <input id="speed-slider" type="range" min="0.5" max="20" step="0.5" value="2" />
+            <strong id="speed-value">2.0x</strong>
+          </label>
+          <button id="view-toggle-btn" type="button" class="secondary">View: 2D</button>
+          <div id="camera-controls" class="control-group hidden">
+            <label class="control-group">
+              <span>Camera</span>
+              <select id="camera-preset-select">
+                <option value="Orbit" selected>Orbit</option>
+                <option value="Top">Top</option>
+                <option value="Street">Street</option>
+                <option value="Cinematic">Cinematic</option>
+              </select>
+            </label>
+            <label class="control-group" style="cursor: pointer">
+              <input id="sync-cameras-checkbox" type="checkbox" checked />
+              <span>Sync cameras</span>
+            </label>
+          </div>
+          <button id="play-pause-btn" type="button">Pause</button>
+          <button id="reset-btn" type="button" class="secondary">Reset</button>
+        </div>
+      </header>
+
+      <section class="panels">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Best tuned fixed timer</h2>
+            <span id="fixed-params-badge" class="badge">20 / 20 s</span>
+          </div>
+          <div class="sim-viewport">
+            <canvas id="canvas-fixed" class="sim-canvas"></canvas>
+            <div id="host3d-fixed" class="sim-3d-host"></div>
+            <div id="label3d-fixed" class="sim-3d-overlay">Phase 0: Green</div>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">Sim Time</span>
+              <span id="fixed-time" class="metric-value">0.0 s</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Avg Delay (incl. unfin.)</span>
+              <span id="fixed-delay" class="metric-value">0.0 s</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Current Queue</span>
+              <span id="fixed-queue" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Vehicles Served</span>
+              <span id="fixed-served" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Backlog</span>
+              <span id="fixed-backlog" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Max Wait</span>
+              <span id="fixed-max-wait" class="metric-value">0.0 s</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>AI controller (PPO, trained in SUMO)</h2>
+            <label class="control-group" style="font-size: 12px">
+              <span>Model</span>
+              <select id="model-select">
+                <option value="v2_s0" selected>s0 (default)</option>
+                <option value="v2_s100">s100</option>
+                <option value="v2_s200">s200</option>
+              </select>
+            </label>
+          </div>
+          <div id="overload-s100-note" class="warn-note">
+            Note: training seed <strong>s100</strong> failed in the overload scenario in the SUMO evaluation.
+          </div>
+          <div class="sim-viewport">
+            <canvas id="canvas-ai" class="sim-canvas"></canvas>
+            <div id="host3d-ai" class="sim-3d-host"></div>
+            <div id="label3d-ai" class="sim-3d-overlay">Phase 0: Green</div>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">Sim Time</span>
+              <span id="ai-time" class="metric-value">0.0 s</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Avg Delay (incl. unfin.)</span>
+              <span id="ai-delay" class="metric-value">0.0 s</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Current Queue</span>
+              <span id="ai-queue" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Vehicles Served</span>
+              <span id="ai-served" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Backlog</span>
+              <span id="ai-backlog" class="metric-value">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Max Wait</span>
+              <span id="ai-max-wait" class="metric-value">0.0 s</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="card">
+          <div class="chart-header">
+            <span>Cumulative Average Delay Over Time</span>
+            <div class="legend">
+              <span class="legend-item">
+                <span class="swatch" style="background: #d97706"></span>
+                Fixed Timer
+              </span>
+              <span class="legend-item">
+                <span class="swatch" style="background: #16a34a"></span>
+                AI (PPO)
+              </span>
+            </div>
+          </div>
+          <canvas id="delay-chart"></canvas>
+        </article>
+
+        <aside class="card help-box">
+          <h3>How to read this</h3>
+          <p>
+            Traffic demand is <strong>synthetic</strong> (calibrated Poisson-style scenarios, not live road sensors).
+            Both panels share the exact same seed and scenario so they receive <strong>identical arriving traffic</strong>.
+          </p>
+          <p>
+            The AI policy (PPO) was <strong>trained in SUMO</strong> and transferred zero-shot to this pure-Rust
+            WebAssembly IDM simulation.
+          </p>
+          <p>
+            <a href="https://github.com/fabin-sunny/Traffic-Twin#readme" target="_blank" rel="noreferrer">
+              Read the project README &amp; methodology &rarr;
+            </a>
+          </p>
+        </aside>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
