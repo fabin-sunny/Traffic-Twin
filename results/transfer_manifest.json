@@ -1,0 +1,131 @@
+{
+  "git_commit": "acd4d2995fee84dc8766b276cd1314656e4f4d36",
+  "policies": {
+    "v2_s0": {
+      "path": "web/public/policies/v2_s0.bin",
+      "sha256": "7b9b8afcee0589e212e02f584a6515eeded891bdfcf96042f3aa4db900d5bd4c",
+      "bytes": 22812
+    },
+    "v2_s100": {
+      "path": "web/public/policies/v2_s100.bin",
+      "sha256": "6a360c69f902f270b8d8c6d04a47fe6864c8a096b2f2282dfcf20957a34d1c48",
+      "bytes": 22812
+    },
+    "v2_s200": {
+      "path": "web/public/policies/v2_s200.bin",
+      "sha256": "a93907ebd781aa1c0a7ef4d3d6a730539885fa1eef0eb8d131fc45834bcba022",
+      "bytes": 22812
+    }
+  },
+  "frozen_baselines": {
+    "balanced": {
+      "fixed": [
+        20.0,
+        20.0
+      ],
+      "capped60": [
+        20.0,
+        20.0
+      ],
+      "webster": [
+        21.67,
+        21.67
+      ],
+      "heuristic": [
+        8.0,
+        0.0
+      ],
+      "queue_heuristic_5s": [
+        8.0,
+        0.0
+      ],
+      "sumo_fixed": [
+        20.0,
+        20.0
+      ]
+    },
+    "asymmetric": {
+      "fixed": [
+        50.0,
+        20.0
+      ],
+      "capped60": [
+        50.0,
+        20.0
+      ],
+      "webster": [
+        41.59,
+        13.86
+      ],
+      "heuristic": [
+        10.0,
+        0.0
+      ],
+      "queue_heuristic_5s": [
+        8.0,
+        0.0
+      ],
+      "sumo_fixed": [
+        60.0,
+        20.0
+      ]
+    },
+    "shifting": {
+      "fixed": [
+        80.0,
+        70.0
+      ],
+      "capped60": [
+        60.0,
+        60.0
+      ],
+      "webster": [
+        27.73,
+        27.73
+      ],
+      "heuristic": [
+        10.0,
+        0.0
+      ],
+      "queue_heuristic_5s": [
+        8.0,
+        0.0
+      ],
+      "sumo_fixed": [
+        130.0,
+        110.0
+      ]
+    },
+    "overload": {
+      "fixed": [
+        100.0,
+        40.0
+      ],
+      "capped60": [
+        60.0,
+        30.0
+      ],
+      "webster": [
+        218.15,
+        91.85
+      ],
+      "heuristic": [
+        30.0,
+        0.0
+      ],
+      "queue_heuristic_5s": [
+        30.0,
+        0.0
+      ],
+      "sumo_fixed": [
+        240.0,
+        100.0
+      ]
+    }
+  },
+  "seeds": {
+    "rust_final": "500000..500039 (40 seeds)",
+    "rust_dev_smoke": "100000..100019 (20 seeds)",
+    "rust_5s_heuristic_tuning": "200000..200009 (10 seeds)"
+  }
+}
