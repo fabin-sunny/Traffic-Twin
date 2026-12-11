@@ -2,13 +2,13 @@
 
 **Release 1.0** compares a learned traffic signal with tuned fixed timers at a four-arm junction in the Kochi region of Kerala, India. A controller trained in Eclipse SUMO runs in a Rust/WebAssembly simulator entirely in the browser. The junction geometry comes from OpenStreetMap. All arrivals are synthetic. The experiments ask whether a policy can reduce average delay, how long the worst-served driver waits, and whether the result carries over to a second simulator.
 
-[Quick start](#quick-start) · [About and methodology](web/about.html) · [Full results](docs/RESULTS.md) · [Learning log](docs/LEARNING_LOG.md) · [Changelog](CHANGELOG.md)
+[Open the live simulator](https://traffic-twin.fabinsunny.workers.dev/) · [Quick start](#quick-start) · [About and methodology](web/about.html) · [Full results](docs/RESULTS.md) · [Learning log](docs/LEARNING_LOG.md) · [Changelog](CHANGELOG.md)
 
 ![Kochi Twin in dark mode showing left-hand traffic at Kalady Junction, the approach signals and the controller comparison](docs/junction-view.png)
 
 *Browser capture from a single run. The tables below summarize independent runs on reserved traffic seeds.*
 
-**TODO** — Publish the live demo URL and add a walkthrough video.
+**TODO** — Add a walkthrough video.
 
 ## Contents
 
