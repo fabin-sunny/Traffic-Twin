@@ -2,7 +2,7 @@
 import { bindThemeToggle, canvasColors } from "./theme";
 import { icon, mountIcons } from "./icons";
 import { TrafficView, STOP_SETBACK, type VehiclePose } from "./trafficView";
-import init, { type InitOutput, World } from "../../sim-core/pkg/sim_core.js";
+import init, { type InitOutput, World } from "../vendor/sim-core/sim_core.js";
 import { loadArms, type Point2D, type PreparedArm, sampleArmAt } from "./arms.ts";
 import type { CameraPreset, Scene3DController } from "./scene3d";
 

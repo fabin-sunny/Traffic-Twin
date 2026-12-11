@@ -1,0 +1,38 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_world_free: (a: number, b: number) => void;
+export const greet: () => [number, number];
+export const world_arm_signal_color: (a: number, b: number) => number;
+export const world_avg_delay: (a: number) => number;
+export const world_avg_queue: (a: number) => number;
+export const world_backlog_len: (a: number) => number;
+export const world_buffer_len: (a: number) => number;
+export const world_buffer_ptr: (a: number) => number;
+export const world_car_count: (a: number) => number;
+export const world_max_queue: (a: number) => number;
+export const world_max_wait: (a: number) => number;
+export const world_new: (a: number, b: number, c: number, d: number, e: number) => number;
+export const world_phase_state_label: (a: number) => [number, number];
+export const world_queue_length: (a: number) => number;
+export const world_refresh_buffer: (a: number) => void;
+export const world_reset: (a: number, b: number, c: number) => void;
+export const world_seed: (a: number) => bigint;
+export const world_set_controller_mode: (a: number, b: number) => void;
+export const world_set_green_duration: (a: number, b: number) => void;
+export const world_set_green_durations: (a: number, b: number, c: number) => void;
+export const world_set_heuristic5s_k: (a: number, b: number) => void;
+export const world_set_policy: (a: number, b: number, c: number) => number;
+export const world_set_scenario: (a: number, b: number) => void;
+export const world_step: (a: number) => void;
+export const world_stop_line: (a: number, b: number) => number;
+export const world_throughput: (a: number) => number;
+export const world_time: (a: number) => number;
+export const world_total_discharged: (a: number) => number;
+export const world_total_generated: (a: number) => number;
+export const world_total_inserted: (a: number) => number;
+export const world_vehicles_served: (a: number) => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_start: () => void;

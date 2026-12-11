@@ -993,3 +993,14 @@ dialog::backdrop {
   .mast nav a { font-size: 11px; }
   .mast-actions { gap: 1px; }
 }
+
+.method-link { font-size: 13px; font-weight: 550; white-space: nowrap; }
+@media (max-width: 800px) {
+  .mast-in:has(.method-link) { flex-wrap: wrap; gap: 0; height: auto; padding-top: 10px; }
+  .mast-in:has(.method-link) nav { order: 3; width: 100%; height: 36px; }
+  .method-link { font-size: 12px; }
+}
+@media (max-width: 370px) {
+  .mast-in:has(.method-link) .brand { font-size: 15px; }
+  .method-link { font-size: 11px; }
+}

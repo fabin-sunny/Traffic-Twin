@@ -1,0 +1,18 @@
+{
+  "locked_at_utc": "2026-12-10T06:14:19+00:00",
+  "seeds": [
+    500000,
+    500039,
+    40
+  ],
+  "policies": [
+    "/home/fabinsunny/Projects/AIML/kochi-twin/web/public/policies/v2_s0.bin",
+    "/home/fabinsunny/Projects/AIML/kochi-twin/web/public/policies/v2_s100.bin",
+    "/home/fabinsunny/Projects/AIML/kochi-twin/web/public/policies/v2_s200.bin"
+  ],
+  "outputs": [
+    "/home/fabinsunny/Projects/AIML/kochi-twin/results/transfer_report_final.csv",
+    "/home/fabinsunny/Projects/AIML/kochi-twin/results/transfer_report_final.txt",
+    "/home/fabinsunny/Projects/AIML/kochi-twin/docs/transfer_final.png"
+  ]
+}
