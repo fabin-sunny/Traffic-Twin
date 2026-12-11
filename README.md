@@ -240,4 +240,6 @@ The project was developed with AI coding assistance. The [learning log](docs/LEA
 
 ## Author
 
-TODO — Add the author’s preferred name, profile and contact links.
+Developed and maintained by [fabin-sunny](https://github.com/fabin-sunny).
+
+Contact [fabinsunny@gmail.com](mailto:fabinsunny@gmail.com).
